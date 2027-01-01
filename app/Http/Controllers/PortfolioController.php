@@ -311,7 +311,7 @@ class PortfolioController extends Controller
 
     private function publicUrl(string $path): string
     {
-        return '/storage/'.ltrim($path, '/');
+        return $this->publicDisk()->url($path);
     }
 
     private function storeUpload(UploadedFile $file, string $directory): string

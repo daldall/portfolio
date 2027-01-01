@@ -3,6 +3,7 @@
 use App\Http\Controllers\PortfolioController;
 use Illuminate\Support\Facades\Route;
 
+Route::get('/health', fn () => response()->json(['status' => 'ok']))->name('health');
 Route::get('/', [PortfolioController::class, 'home'])->name('home');
 Route::get('/projects/{slug}', [PortfolioController::class, 'showProject'])->name('projects.show');
 Route::get('/cv/download', [PortfolioController::class, 'downloadCv'])->name('cv.download');
