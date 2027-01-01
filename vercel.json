@@ -1,5 +1,5 @@
 {
-  "buildCommand": "npm ci && npm run build",
+  "buildCommand": "mkdir -p bootstrap/cache && php artisan package:discover --ansi && npm ci && npm run build",
   "installCommand": "composer install --no-interaction --prefer-dist --optimize-autoloader",
   "functions": {
     "api/*.php": {
