@@ -1,6 +1,6 @@
 {
   "buildCommand": "mkdir -p bootstrap/cache && php artisan package:discover --ansi && npm ci && npm run build",
-  "installCommand": "composer install --no-interaction --prefer-dist --optimize-autoloader",
+  "installCommand": "composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader",
   "functions": {
     "api/*.php": {
       "runtime": "vercel-php@0.9.0",

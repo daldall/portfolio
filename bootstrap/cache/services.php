@@ -26,22 +26,14 @@
     22 => 'Illuminate\\Validation\\ValidationServiceProvider',
     23 => 'Illuminate\\View\\ViewServiceProvider',
     24 => 'Inertia\\ServiceProvider',
-    25 => 'Laravel\\Boost\\BoostServiceProvider',
-    26 => 'Laravel\\Fortify\\FortifyServiceProvider',
-    27 => 'Laravel\\Mcp\\Server\\McpServiceProvider',
-    28 => 'Laravel\\Pail\\PailServiceProvider',
-    29 => 'Laravel\\Pao\\Laravel\\ServiceProvider',
-    30 => 'Laravel\\Passkeys\\PasskeysServiceProvider',
-    31 => 'Laravel\\Roster\\RosterServiceProvider',
-    32 => 'Laravel\\Sail\\SailServiceProvider',
-    33 => 'Laravel\\Tinker\\TinkerServiceProvider',
-    34 => 'Laravel\\Wayfinder\\WayfinderServiceProvider',
-    35 => 'Carbon\\Laravel\\ServiceProvider',
-    36 => 'NunoMaduro\\Collision\\Adapters\\Laravel\\CollisionServiceProvider',
-    37 => 'Termwind\\Laravel\\TermwindServiceProvider',
-    38 => 'Pest\\Laravel\\PestServiceProvider',
-    39 => 'App\\Providers\\AppServiceProvider',
-    40 => 'App\\Providers\\FortifyServiceProvider',
+    25 => 'Laravel\\Fortify\\FortifyServiceProvider',
+    26 => 'Laravel\\Passkeys\\PasskeysServiceProvider',
+    27 => 'Laravel\\Tinker\\TinkerServiceProvider',
+    28 => 'Laravel\\Wayfinder\\WayfinderServiceProvider',
+    29 => 'Carbon\\Laravel\\ServiceProvider',
+    30 => 'Termwind\\Laravel\\TermwindServiceProvider',
+    31 => 'App\\Providers\\AppServiceProvider',
+    32 => 'App\\Providers\\FortifyServiceProvider',
   ),
   'eager' => 
   array (
@@ -56,20 +48,13 @@
     8 => 'Illuminate\\Session\\SessionServiceProvider',
     9 => 'Illuminate\\View\\ViewServiceProvider',
     10 => 'Inertia\\ServiceProvider',
-    11 => 'Laravel\\Boost\\BoostServiceProvider',
-    12 => 'Laravel\\Fortify\\FortifyServiceProvider',
-    13 => 'Laravel\\Mcp\\Server\\McpServiceProvider',
-    14 => 'Laravel\\Pail\\PailServiceProvider',
-    15 => 'Laravel\\Pao\\Laravel\\ServiceProvider',
-    16 => 'Laravel\\Passkeys\\PasskeysServiceProvider',
-    17 => 'Laravel\\Roster\\RosterServiceProvider',
-    18 => 'Laravel\\Wayfinder\\WayfinderServiceProvider',
-    19 => 'Carbon\\Laravel\\ServiceProvider',
-    20 => 'NunoMaduro\\Collision\\Adapters\\Laravel\\CollisionServiceProvider',
-    21 => 'Termwind\\Laravel\\TermwindServiceProvider',
-    22 => 'Pest\\Laravel\\PestServiceProvider',
-    23 => 'App\\Providers\\AppServiceProvider',
-    24 => 'App\\Providers\\FortifyServiceProvider',
+    11 => 'Laravel\\Fortify\\FortifyServiceProvider',
+    12 => 'Laravel\\Passkeys\\PasskeysServiceProvider',
+    13 => 'Laravel\\Wayfinder\\WayfinderServiceProvider',
+    14 => 'Carbon\\Laravel\\ServiceProvider',
+    15 => 'Termwind\\Laravel\\TermwindServiceProvider',
+    16 => 'App\\Providers\\AppServiceProvider',
+    17 => 'App\\Providers\\FortifyServiceProvider',
   ),
   'deferred' => 
   array (
@@ -236,8 +221,6 @@
     'validator' => 'Illuminate\\Validation\\ValidationServiceProvider',
     'validation.presence' => 'Illuminate\\Validation\\ValidationServiceProvider',
     'Illuminate\\Contracts\\Validation\\UncompromisedVerifier' => 'Illuminate\\Validation\\ValidationServiceProvider',
-    'Laravel\\Sail\\Console\\InstallCommand' => 'Laravel\\Sail\\SailServiceProvider',
-    'Laravel\\Sail\\Console\\PublishCommand' => 'Laravel\\Sail\\SailServiceProvider',
     'command.tinker' => 'Laravel\\Tinker\\TinkerServiceProvider',
   ),
   'when' => 
@@ -282,9 +265,6 @@
     array (
     ),
     'Illuminate\\Validation\\ValidationServiceProvider' => 
-    array (
-    ),
-    'Laravel\\Sail\\SailServiceProvider' => 
     array (
     ),
     'Laravel\\Tinker\\TinkerServiceProvider' => 
