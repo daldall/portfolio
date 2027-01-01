@@ -29,6 +29,16 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+        $exceptions->render(function (Throwable $exception, Request $request) {
+            if ($request->is('api/*') || $request->expectsJson() || $request->is('health') || $request->is('up')) {
+                return response()->json([
+                    'error' => $exception::class,
+                    'message' => $exception->getMessage(),
+                ], 500);
+            }
+
+            return null;
+        });
         $exceptions->render(function (NotFoundHttpException $exception, Request $request) {
             if ($request->expectsJson()) {
                 return null;
