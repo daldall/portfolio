@@ -1,55 +1,60 @@
 # Deploy ke Vercel
 
-Proyek ini memakai Laravel 13, React/Inertia, PostgreSQL, dan FrankenPHP dalam Container Function Vercel.
+Proyek ini memakai Laravel 13, React/Inertia, dan MySQL. Deploy menggunakan PHP runtime Vercel tanpa Docker.
 
 ## Sebelum deploy
 
-1. Import repository ini ke Vercel dan gunakan root directory proyek (folder yang berisi `vercel.json`). Pilih preset **Container** jika Vercel tidak mendeteksinya otomatis.
-2. Sediakan PostgreSQL managed yang dapat diakses dari Vercel. Gunakan URL koneksi/pooling provider bila tersedia dan pastikan mendukung SSL.
-3. Siapkan object storage S3-compatible (misalnya Cloudflare R2 atau AWS S3) untuk foto, avatar, dan CV. Filesystem container Vercel tidak persisten.
-4. Tambahkan environment variables berikut di Vercel untuk Production dan Preview sesuai kebutuhan:
+1. Import repository ke Vercel dan pilih preset **Other** atau **Laravel/PHP** bila tersedia.
+2. Root Directory tetap `./`. Biarkan Build Command dan Install Command kosong di dashboard karena sudah diatur oleh `vercel.json`.
+3. Buat database MySQL managed yang dapat diakses dari Vercel, misalnya PlanetScale, TiDB, Railway, atau penyedia yang menyediakan connection URL.
+4. Gunakan object storage S3-compatible untuk upload agar file tidak hilang saat fungsi serverless berganti/restart.
+
+## Environment variables
+
+Isi variabel berikut melalui **Settings → Environment Variables** atau gunakan **Import .env**:
 
 | Variable | Nilai |
 | --- | --- |
-| `APP_KEY` | Kunci unik dan stabil, dibuat sekali dengan `php artisan key:generate --show` |
-| `APP_URL` | URL domain production, misalnya `https://domain-anda.com` |
+| `APP_NAME` | `Afdal Habibur Rahman` |
 | `APP_ENV` | `production` |
 | `APP_DEBUG` | `false` |
-| `DB_CONNECTION` | `pgsql` |
-| `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | Kredensial PostgreSQL managed |
-| `DB_SSLMODE` | `require` jika diwajibkan oleh penyedia database |
+| `APP_URL` | Domain Vercel, misalnya `https://nama-proyek.vercel.app` |
+| `APP_KEY` | Kunci baru dari `php artisan key:generate --show` |
+| `DB_CONNECTION` | `mysql` |
+| `DB_URL` | Connection URL MySQL managed |
 | `SESSION_DRIVER` | `database` |
 | `CACHE_STORE` | `database` |
-| `QUEUE_CONNECTION` | `database` (aplikasi saat ini tidak menjalankan worker di Vercel) |
+| `QUEUE_CONNECTION` | `sync` |
 | `LOG_CHANNEL` | `stderr` |
-| `PUBLIC_DISK_DRIVER` | `s3` |
-| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | Kredensial object storage dengan hak akses bucket yang diperlukan |
-| `AWS_DEFAULT_REGION`, `AWS_BUCKET`, `AWS_ENDPOINT`, `AWS_URL` | Pengaturan bucket dan endpoint publik/CDN provider |
-| `AWS_VISIBILITY` | Biasanya `public`; untuk Cloudflare R2 gunakan `private` dan aktifkan akses publik/CDN pada bucket |
-| `AWS_USE_PATH_STYLE_ENDPOINT` | `true` untuk provider yang memerlukannya, selain itu `false` |
 | `INERTIA_SSR_ENABLED` | `false` |
 
-Jangan commit `.env` atau menaruh nilai rahasia di `vercel.json`. `AWS_URL` harus URL publik/CDN bucket agar gambar dapat dimuat; bucket harus menyediakan akses baca publik atau dikonfigurasi melalui CDN.
+Untuk upload persisten, tambahkan `PUBLIC_DISK_DRIVER=s3` dan variabel `AWS_*`. Untuk deployment awal yang belum memakai storage eksternal, tetap gunakan `PUBLIC_DISK_DRIVER=local`, tetapi upload belum aman sebagai penyimpanan permanen.
 
-## Database release
+## Database
 
-Jalankan migrasi **sekali** terhadap database production sebelum menerima traffic (dari lingkungan rilis/CI yang memiliki akses database):
+Jalankan migrasi MySQL dari komputer atau job rilis yang memiliki akses database:
 
 ```sh
 php artisan migrate --force
 ```
 
-Untuk mengisi admin awal dan contoh proyek, set `ADMIN_PASSWORD` sebagai secret sementara lalu jalankan `php artisan db:seed --force` satu kali. Jangan jalankan seed berulang tanpa memeriksa data yang sudah ada.
+Untuk admin awal dan proyek contoh:
+
+```sh
+ADMIN_PASSWORD='password-admin-yang-kuat' php artisan db:seed --force
+```
+
+Jangan jalankan migrasi atau seeder pada startup. Jalankan hanya sekali atau lewat release step.
 
 ## Deploy
 
-Build Docker lokal memerlukan Docker daemon. Setelah variabel Vercel dan layanan eksternal siap, deploy dengan Vercel CLI atau integrasi Git Vercel. File `Dockerfile` membangun dependency Composer dan asset Vite; migrasi database sengaja tidak berjalan saat build/startup.
+`vercel.json` menjalankan `npm ci && npm run build` dan memasang dependency Composer sebelum deploy. Kode PHP masuk melalui `api/index.php`, lalu semua request diteruskan ke Laravel.
 
-Setelah deploy, uji halaman utama, `/health`, login admin, unggah file, dan unduh CV. Upload lama yang tersimpan di `storage/app/public` lokal tidak ikut terdeploy; salin ke bucket dan perbarui/path-kan data bila perlu.
+Setelah deploy, uji `/health` dan login admin. Jangan menganggap penyimpanan lokal sebagai permanen.
 
-## Catatan operasional
+## Catatan
 
-- PostgreSQL menampung data, session, dan cache. Migrasi tabel `sessions`, `cache`, serta `cache_locks` harus sudah dijalankan.
-- File upload harus berada di object storage. Mode lokal hanya untuk development.
-- Queue disetel `database`, tetapi tidak ada worker otomatis dalam HTTP container. Pekerjaan async memerlukan worker/queue service tersendiri.
-- Inertia SSR dimatikan untuk deployment awal; rendering browser-side tetap berfungsi.
+- Runtime PHP Vercel untuk konfigurasi ini adalah runtime komunitas, bukan runtime resmi Vercel; jika build runtime dinonaktifkan atau terjadi error kompatibilitas, gunakan Container/FrankenPHP sebagai alternatif.
+- MySQL menampung data, session, dan cache.
+- Queue `sync` hanya aman untuk pekerjaan sederhana; queue async memerlukan worker terpisah.
+- Inertia SSR dimatikan untuk deployment awal.
