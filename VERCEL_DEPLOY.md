@@ -1,13 +1,12 @@
 # Deploy ke Vercel
 
-Proyek ini memakai Laravel 13, React/Inertia, dan MySQL. Deploy menggunakan PHP runtime Vercel tanpa Docker.
+Proyek ini memakai Laravel 13, React/Inertia, dan PostgreSQL Neon. Deploy menggunakan PHP runtime Vercel tanpa Docker.
 
 ## Sebelum deploy
 
-1. Import repository ke Vercel dan pilih preset **Other** atau **Laravel/PHP** bila tersedia.
+1. Pastikan Neon database sudah terbuat dan terhubung ke project Vercel.
 2. Root Directory tetap `./`. Biarkan Build Command dan Install Command kosong di dashboard karena sudah diatur oleh `vercel.json`.
-3. Buat database MySQL managed yang dapat diakses dari Vercel, misalnya PlanetScale, TiDB, Railway, atau penyedia yang menyediakan connection URL.
-4. Gunakan object storage S3-compatible untuk upload agar file tidak hilang saat fungsi serverless berganti/restart.
+3. Jangan commit credential database. Neon akan menyuntikkan variabel database ke environment Vercel.
 
 ## Environment variables
 
@@ -20,19 +19,20 @@ Isi variabel berikut melalui **Settings → Environment Variables** atau gunakan
 | `APP_DEBUG` | `false` |
 | `APP_URL` | Domain Vercel, misalnya `https://nama-proyek.vercel.app` |
 | `APP_KEY` | Kunci baru dari `php artisan key:generate --show` |
-| `DB_CONNECTION` | `mysql` |
-| `DB_URL` | Connection URL MySQL managed |
+| `DB_CONNECTION` | `pgsql` |
+| `DB_URL` | Gunakan Neon `DATABASE_URL` yang baru setelah password di-reset |
+| `DB_SSLMODE` | `require` |
 | `SESSION_DRIVER` | `database` |
 | `CACHE_STORE` | `database` |
 | `QUEUE_CONNECTION` | `sync` |
 | `LOG_CHANNEL` | `stderr` |
 | `INERTIA_SSR_ENABLED` | `false` |
 
-Untuk upload persisten, tambahkan `PUBLIC_DISK_DRIVER=s3` dan variabel `AWS_*`. Untuk deployment awal yang belum memakai storage eksternal, tetap gunakan `PUBLIC_DISK_DRIVER=local`, tetapi upload belum aman sebagai penyimpanan permanen.
+Gunakan connection string dengan PgBouncer yang diberi label **Recommended for most uses** untuk request serverless. Jangan commit atau membagikan string yang berisi password.
 
 ## Database
 
-Jalankan migrasi MySQL dari komputer atau job rilis yang memiliki akses database:
+Jalankan migrasi PostgreSQL melalui lingkungan lokal yang sudah memiliki `DB_URL` Neon:
 
 ```sh
 php artisan migrate --force
@@ -41,10 +41,10 @@ php artisan migrate --force
 Untuk admin awal dan proyek contoh:
 
 ```sh
-ADMIN_PASSWORD='password-admin-yang-kuat' php artisan db:seed --force
+php artisan db:seed --force
 ```
 
-Jangan jalankan migrasi atau seeder pada startup. Jalankan hanya sekali atau lewat release step.
+Set `ADMIN_PASSWORD` terlebih dahulu sebagai environment variable sebelum seeding. Jangan jalankan migrasi atau seeder pada startup.
 
 ## Deploy
 
@@ -54,7 +54,7 @@ Setelah deploy, uji `/health` dan login admin. Jangan menganggap penyimpanan lok
 
 ## Catatan
 
-- Runtime PHP Vercel untuk konfigurasi ini adalah runtime komunitas, bukan runtime resmi Vercel; jika build runtime dinonaktifkan atau terjadi error kompatibilitas, gunakan Container/FrankenPHP sebagai alternatif.
-- MySQL menampung data, session, dan cache.
+- PostgreSQL Neon menampung data, session, dan cache.
+- Gunakan `POSTGRES_URL` atau `DATABASE_URL` sebagai `DB_URL`; driver Laravel akan mengenali connection string PostgreSQL.
 - Queue `sync` hanya aman untuk pekerjaan sederhana; queue async memerlukan worker terpisah.
 - Inertia SSR dimatikan untuk deployment awal.
